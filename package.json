@@ -1,0 +1,10 @@
+{
+  "name": "errorlens-ai",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test.js",
+    "start": "node server.js"
+  }
+}

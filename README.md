@@ -1,2 +1,23 @@
-# ErrorLens-AI
-Diagnose terminal errors offline with built-in checks and optional local AI explanations through Ollama.
+# ErrorLens AI
+
+Paste a terminal error to find the relevant line and get a short investigation checklist. Try the Electron sample to see why a missing local executable can stop an app before its code starts.
+
+[Open the live demo](https://ronakaggit.github.io/ErrorLens-AI/) · [Download the source](https://github.com/Ronakaggit/ErrorLens-AI/archive/refs/heads/main.zip)
+
+## Start
+
+The online demo uses the built-in rules. For the offline version, extract the ZIP and open **index.html** in a modern browser. Choose a sample or paste up to 24,000 characters and click **Analyze error**. Save report exports the built-in findings and line numbers without the raw log.
+
+For optional AI explanations, start Ollama with a local text model installed, then run `node server.js` using Node.js 22+ and open [the local app](http://127.0.0.1:4317). On Windows, **Start AI.cmd** does this for you. Choose a model and click **Explain with AI**. Stop the server with Ctrl+C.
+
+## Privacy and limits
+
+- Ten built-in patterns cover Electron startup, Python and Node imports, port conflicts, npm resolution, access errors, missing paths, connection refusals, syntax errors and type errors.
+- Rules are heuristics. Repeated matches of the same type show the first line. Inspect the original trace before acting.
+- The AI endpoint receives the first rule ID and the chosen model name. Ollama receives generic rule text, never your pasted log. AI cannot inspect your workspace or infer exact versions. No automatic fixes.
+- Requires a local Ollama model supporting the generation options used by this app. Cloud-tagged models are excluded. Use on a trusted personal device. Remove private details before pasting.
+- Static hosting only supports built-in rules. Do not expose the Node server to the network.
+
+## Development
+
+Run `node --test test.js`. The server tests use a mock model. For a manual check load the Electron example, verify line 3 and try a local explanation. MIT licensed.
