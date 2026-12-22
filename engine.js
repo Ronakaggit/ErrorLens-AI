@@ -9,7 +9,13 @@ const rules = [
   [/ENOENT|FileNotFoundError:|no such file or directory/i,'Filesystem','A path could not be found','A required path is missing or relative to another directory.','Check the working directory.','Compare the requested path with the actual file, including capitalization.','Check the project setup guide for generated files.'],
   [/ECONNREFUSED|ConnectionRefusedError/i,'Network','Connection refused','The target service may be stopped or listening elsewhere.','Check the configured host and port.','Verify that the expected service has started.','Check container port mappings if applicable.'],
   [/SyntaxError:/i,'Parser','Syntax error','The interpreter could not parse the source.','Check the indicated line and the preceding one.','Look for missing quotes, commas or closing brackets.','Confirm runtime support for the syntax.'],
-  [/TypeError:/i,'Runtime','Unexpected value type','An operation received an incompatible value.','Locate the first stack frame from your code.','Inspect the value and its expected type.','Check missing data and asynchronous return values.']
+  [/TypeError:/i,'Runtime','Unexpected value type','An operation received an incompatible value.','Locate the first stack frame from your code.','Inspect the value and its expected type.','Check missing data and asynchronous return values.'],
+  [/fatal: not a git repository/i,'Git','Outside the repository','Git cannot find repository metadata.','Check the current directory.','Open the cloned repository root.'],
+  [/TS2322:/i,'TypeScript','Incompatible assignment','The assigned value has a different type from the target.','Compare the actual and expected types.','Check optional values before assigning them.'],
+  [/heap out of memory/i,'Runtime','Heap limit reached','The runtime could not allocate more memory.','Check input sizes and unbounded collections.','Profile memory before raising limits.'],
+  [/ENOSPC.*file watchers/i,'System','File watcher limit','The operating system ran out of available watchers.','Close redundant development servers.','Exclude generated files from watching.'],
+  [/missing script:/i,'npm','Unknown package script','The requested script is missing from this package.','Check your workspace folder.','Review the scripts section of package.json.'],
+  [/IndentationError:/i,'Python','Inconsistent indentation','Python could not determine the block structure.','Check the previous block.','Use consistent spaces throughout the file.']
 ]
 function diagnose(input) {
   const lines = input.slice(0,24000).replace(/\x1b\[[0-9;]*m/g,'').split(/\r?\n/)

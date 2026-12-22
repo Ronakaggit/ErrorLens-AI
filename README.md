@@ -12,7 +12,7 @@ For optional AI explanations, start Ollama with a local text model installed, th
 
 ## Privacy and limits
 
-- Ten built-in patterns cover Electron startup, Python and Node imports, port conflicts, npm resolution, access errors, missing paths, connection refusals, syntax errors and type errors.
+- Sixteen built-in patterns cover Electron startup, Python and Node imports, port conflicts, npm resolution, access errors, missing paths, connection refusals, syntax and type errors, Git directories, TS2322, heap limits, watchers, npm scripts and Python indentation.
 - Rules are heuristics. Repeated matches of the same type show the first line. Inspect the original trace before acting.
 - The AI endpoint receives the first rule ID and the chosen model name. Ollama receives generic rule text, never your pasted log. AI cannot inspect your workspace or infer exact versions. No automatic fixes.
 - Requires a local Ollama model supporting the generation options used by this app. Cloud-tagged models are excluded. Use on a trusted personal device. Remove private details before pasting.
