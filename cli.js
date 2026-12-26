@@ -38,7 +38,9 @@ function report(code) {
   if (!findings.length) console.log('No known pattern matched. Inspect the original output.')
   for (const f of findings) console.log(f.source+' line '+f.line+' — '+f.title+'\n  '+f.steps.join('\n  '))
 }
-if (args.length === 1 && args[0] === 'scan') {
+if (!json && args.length === 1 && args[0] === 'repair-bom') {
+  require('./repair').repair().catch(()=>{ console.error('Repair stopped. Check the BOM, valid JSON, file permissions, and existing backup.'); process.exitCode=1 })
+} else if (args.length === 1 && args[0] === 'scan') {
   scan(process.stdin,'stdin')
   process.stdin.on('end',()=>report(0))
 } else if (args[0] === 'run' && args[1] === '--' && args[2]) {

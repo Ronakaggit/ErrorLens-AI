@@ -21,3 +21,6 @@ credentials*.json
 secrets*.json
 *.local
 repopilot-report*.json
+dist/
+package.json.errorlens.bak
+package.json.errorlens.tmp

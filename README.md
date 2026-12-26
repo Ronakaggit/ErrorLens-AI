@@ -12,7 +12,7 @@ For optional AI explanations, start Ollama with a local text model installed, th
 
 ## Privacy and limits
 
-- 28 built-in patterns cover Electron startup, Python and Node imports, port conflicts, npm resolution, access errors, missing paths, connection refusals, syntax and type errors, Git directories, TS2322, heap limits, watchers, npm scripts and Python indentation.
+- 100 built-in patterns cover Electron startup, Python and Node imports, port conflicts, npm resolution, access errors, missing paths, connection refusals, syntax and type errors, Git directories, TS2322, heap limits, watchers, npm scripts and Python indentation.
 - Rules are heuristics. Repeated matches of the same type show the first line. Inspect the original trace before acting.
 - The AI endpoint receives the first rule ID and the chosen model name. Ollama receives generic rule text, never your pasted log. AI cannot inspect your workspace or infer exact versions. No automatic fixes.
 - Requires a local Ollama model supporting the generation options used by this app. Cloud-tagged models are excluded. Use on a trusted personal device. Remove private details before pasting.
@@ -33,3 +33,28 @@ From this folder run these examples with Node on PATH. Optionally run `npm link 
 The last example uses Bash or cmd.exe. In PowerShell use Get-Content build.log | node cli.js scan.
 
 Only run trusted executables. They have your normal permissions. No shell expansion or background monitoring. Windows npm and npm.cmd use the npm CLI bundled beside node.exe. Other batch wrappers are unsupported. npm scripts can run arbitrary project code. Default mode echoes output including potentially private details. JSON mode disables child stdin and omits raw output. Scan only receives piped input. Both modes check the first 24,000 characters per line and retain the first match per rule, with separate stdout and stderr line numbers. Matches may include harmless text. Run mode returns the child exit code (127 on launch failure, 1 on signal). No automatic repairs.
+
+## 2.0 preview builds
+
+Use Node 22+ for the CLI. The offline UI needs only a modern browser. Run the tests with node --test test.js. Build using Python 3.11+ with python build.py. No package download is needed.
+
+- dist/ErrorLens-portable.zip contains the offline UI and Node CLI for Windows, Linux and macOS. Extract before opening index.html. This is a portable bundle, not a native Linux or Mac installer.
+- dist/ErrorLens-Setup.exe is an unsigned Windows preview built with the .NET Framework x64 compiler. It installs into a fresh per-user folder without changing startup or PATH. Remove that folder to uninstall. Do not disable security warnings. Prefer the ZIP if Windows blocks the installer.
+- dist/ErrorLens.vsix installs via VS Code's Extensions menu, Install from VSIX. Select up to 24,000 characters in a text document and run ErrorLens AI: Analyze Selected Log. Terminal monitoring is off. The extension reads only the selection.
+- dist/SHA256SUMS.txt contains checksums for local integrity checks. Hashes are not publisher signatures.
+
+### Optional agent templates
+
+After installing the CLI, copy just the desired template to a new location, without overwriting existing files. Review instructions first. These are manual commands, not automatic agent hooks. Agent sessions can use tokens and send context to providers. Use the CLI alone for offline checks.
+
+| Client | Source | Destination under home folder | Invocation |
+| --- | --- | --- | --- |
+| Claude Code | integrations/SKILL.md | .claude/skills/errorlens/SKILL.md | /errorlens |
+| Gemini CLI | integrations/errorlens.toml | .gemini/commands/errorlens.toml | /errorlens |
+| Codex CLI | integrations/codex.md | .agents/skills/errorlens/SKILL.md | $errorlens |
+
+Restart the client and specify a local log. Review any command before approving. Client integrations are experimental.
+
+### Narrow repair option
+
+In a trusted private folder with no other writers, run errorlens repair-bom to remove a leading UTF-8 byte order mark from an otherwise valid package.json object. Type REPAIR to confirm. The command refuses links, noninteractive confirmation, changed inputs and existing backups. Restore manually by comparing package.json.errorlens.bak to the edited file before replacing it. Keep backups and temporary files out of Git. Other diagnoses are advisory only.
