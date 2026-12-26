@@ -41,3 +41,17 @@ test('additional diagnoses',()=>{
  const inputs=['fatal: not a git repository','TS2322:','heap out of memory','ENOSPC file watchers','Missing script:','IndentationError:']
  inputs.forEach((line,i)=>assert.equal(diagnose(line)[0].id,i+10))
 })
+test('loopback AI rejects cross-site reads and bounds model requests',async t=>{
+ let calls=0
+ const server=createServer(async()=>{calls++;return {models:[null,{name:'test'},{name:'remote',remote_host:'example'}]}})
+ await new Promise(r=>server.listen(0,'127.0.0.1',r))
+ t.after(()=>server.close())
+ const origin='http://127.0.0.1:'+server.address().port
+ const call=()=>fetch(origin+'/models')
+ assert.equal((await fetch(origin+'/models',{headers:{Origin:'https://example.org'}})).status,403)
+ assert.equal(calls,0)
+ for(let i=0;i<12;i++)assert.deepEqual(await (await call()).json(),['test'])
+ assert.equal((await call()).status,429)
+ assert.equal(calls,12)
+ assert.equal((await fetch(origin)).status,200)
+})
