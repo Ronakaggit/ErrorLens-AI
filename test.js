@@ -41,3 +41,35 @@ test('additional diagnoses',()=>{
  const inputs=['fatal: not a git repository','TS2322:','heap out of memory','ENOSPC file watchers','Missing script:','IndentationError:']
  inputs.forEach((line,i)=>assert.equal(diagnose(line)[0].id,i+10))
 })
+
+const {spawnSync}=require('node:child_process')
+const cli=(args,input)=>spawnSync(process.execPath,[require.resolve('./cli'),...args],{input,encoding:'utf8'})
+test('CLI detects failed child and preserves status without leaking output',()=>{
+ const r=cli(['--json','run','--',process.execPath,'-e',"console.log('private');console.error('EADDRINUSE private');process.exit(7)"])
+ assert.equal(r.status,7)
+ assert.doesNotMatch(r.stdout+r.stderr,/private/)
+ assert.equal(JSON.parse(r.stdout).findings[0].source,'stderr')
+})
+test('CLI reads beyond long lines and deduplicates',()=>{
+ const r=JSON.parse(cli(['--json','scan'],'a'.repeat(50000)+'\nENOENT\nENOENT').stdout)
+ assert.equal(r.truncatedLines,1)
+ assert.deepEqual(r.findings.map(f=>f.line),[2])
+})
+test('CLI reports missing executable',()=>{
+ assert.equal(cli(['run','--','nonexistent-errorlens-tool-567']).status,127)
+})
+test('CLI does not interpret shell operators',()=>{
+ const r=cli(['run','--',process.execPath,'-e','console.log(process.argv[1])','hello & exit 9'])
+ assert.equal(r.status,0)
+ assert.match(r.stdout,/hello & exit 9/)
+})
+
+for(const [code,area,title] of [["ENOTFOUND","Network","Hostname lookup failed"],["ETIMEDOUT","Network","Connection timed out"],["ECONNRESET","Network","Connection reset"],["ENOSPC","System","Resource limit reached"],["ERR_REQUIRE_ESM","Node","Module format mismatch"],["EJSONPARSE","npm","Invalid JSON"],["EBADENGINE","npm","Unsupported runtime version"],["TS2339","TypeScript","Unknown property"],["TS2345","TypeScript","Argument type mismatch"],["TS2307","TypeScript","Module resolution failed"],["TS2304","TypeScript","Unresolved name"],["TS7006","TypeScript","Implicit any parameter"]]) {
+  test('diagnostic '+code,()=>{
+    const hit=diagnose('start\nerror '+code+': details').find(f=>f.title===title)
+    assert.equal(hit.area,area)
+    assert.equal(hit.line,2)
+    assert.ok(hit.steps.length)
+    assert.equal(diagnose('prefix'+code+'suffix').length,0)
+  })
+}

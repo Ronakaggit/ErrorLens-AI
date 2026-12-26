@@ -15,7 +15,19 @@ const rules = [
   [/heap out of memory/i,'Runtime','Heap limit reached','The runtime could not allocate more memory.','Check input sizes and unbounded collections.','Profile memory before raising limits.'],
   [/ENOSPC.*file watchers/i,'System','File watcher limit','The operating system ran out of available watchers.','Close redundant development servers.','Exclude generated files from watching.'],
   [/missing script:/i,'npm','Unknown package script','The requested script is missing from this package.','Check your workspace folder.','Review the scripts section of package.json.'],
-  [/IndentationError:/i,'Python','Inconsistent indentation','Python could not determine the block structure.','Check the previous block.','Use consistent spaces throughout the file.']
+  [/IndentationError:/i,'Python','Inconsistent indentation','Python could not determine the block structure.','Check the previous block.','Use consistent spaces throughout the file.'],
+  [/\bENOTFOUND\b/,"Network","Hostname lookup failed","Hostname lookup failed (ENOTFOUND).","Check the hostname and DNS settings."],
+  [/\bETIMEDOUT\b/,"Network","Connection timed out","Connection timed out (ETIMEDOUT).","Check service availability and network access."],
+  [/\bECONNRESET\b/,"Network","Connection reset","Connection reset (ECONNRESET).","Check remote service logs and proxy timeouts."],
+  [/\bENOSPC\b/,"System","Resource limit reached","Resource limit reached (ENOSPC).","Check disk space, inodes and file watcher limits."],
+  [/\bERR_REQUIRE_ESM\b/,"Node","Module format mismatch","Module format mismatch (ERR_REQUIRE_ESM).","Review the package exports and use import where required."],
+  [/\bEJSONPARSE\b/,"npm","Invalid JSON","Invalid JSON (EJSONPARSE).","Inspect the indicated file for trailing commas or missing quotes."],
+  [/\bEBADENGINE\b/,"npm","Unsupported runtime version","Unsupported runtime version (EBADENGINE).","Compare node --version with package engine requirements."],
+  [/\bTS2339\b/,"TypeScript","Unknown property","Unknown property (TS2339).","Check spelling and narrow the object type before access."],
+  [/\bTS2345\b/,"TypeScript","Argument type mismatch","Argument type mismatch (TS2345).","Compare the argument with the function signature."],
+  [/\bTS2307\b/,"TypeScript","Module resolution failed","Module resolution failed (TS2307).","Check import casing, installed types and tsconfig paths."],
+  [/\bTS2304\b/,"TypeScript","Unresolved name","Unresolved name (TS2304).","Check scope, imports and ambient declarations."],
+  [/\bTS7006\b/,"TypeScript","Implicit any parameter","Implicit any parameter (TS7006).","Declare the parameter type or supply a typed callback context."]
 ]
 function diagnose(input) {
   const lines = input.slice(0,24000).replace(/\x1b\[[0-9;]*m/g,'').split(/\r?\n/)

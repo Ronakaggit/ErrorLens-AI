@@ -6,5 +6,8 @@
   "scripts": {
     "test": "node --test test.js",
     "start": "node server.js"
+  },
+  "bin": {
+    "errorlens": "./cli.js"
   }
 }

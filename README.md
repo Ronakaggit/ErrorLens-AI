@@ -12,7 +12,7 @@ For optional AI explanations, start Ollama with a local text model installed, th
 
 ## Privacy and limits
 
-- Sixteen built-in patterns cover Electron startup, Python and Node imports, port conflicts, npm resolution, access errors, missing paths, connection refusals, syntax and type errors, Git directories, TS2322, heap limits, watchers, npm scripts and Python indentation.
+- 28 built-in patterns cover Electron startup, Python and Node imports, port conflicts, npm resolution, access errors, missing paths, connection refusals, syntax and type errors, Git directories, TS2322, heap limits, watchers, npm scripts and Python indentation.
 - Rules are heuristics. Repeated matches of the same type show the first line. Inspect the original trace before acting.
 - The AI endpoint receives the first rule ID and the chosen model name. Ollama receives generic rule text, never your pasted log. AI cannot inspect your workspace or infer exact versions. No automatic fixes.
 - Requires a local Ollama model supporting the generation options used by this app. Cloud-tagged models are excluded. Use on a trusted personal device. Remove private details before pasting.
@@ -21,3 +21,15 @@ For optional AI explanations, start Ollama with a local text model installed, th
 ## Development
 
 Run `node --test test.js`. The server tests use a mock model. For a manual check load the Electron example, verify line 3 and try a local explanation. MIT licensed.
+
+## Local CLI preview (Node.js 22+)
+
+From this folder run these examples with Node on PATH. Optionally run `npm link --ignore-scripts` to add the errorlens command for use from any trusted project folder. Try `errorlens run -- npm test`. Remove the link with `npm unlink -g errorlens-ai`.
+
+    node cli.js run -- node -e "console.error('EADDRINUSE');process.exit(1)"
+    node cli.js --json run -- node -e "console.error('EADDRINUSE')"
+    node cli.js scan < build.log
+
+The last example uses Bash or cmd.exe. In PowerShell use Get-Content build.log | node cli.js scan.
+
+Only run trusted executables. They have your normal permissions. No shell expansion or background monitoring. Windows npm and npm.cmd use the npm CLI bundled beside node.exe. Other batch wrappers are unsupported. npm scripts can run arbitrary project code. Default mode echoes output including potentially private details. JSON mode disables child stdin and omits raw output. Scan only receives piped input. Both modes check the first 24,000 characters per line and retain the first match per rule, with separate stdout and stderr line numbers. Matches may include harmless text. Run mode returns the child exit code (127 on launch failure, 1 on signal). No automatic repairs.
