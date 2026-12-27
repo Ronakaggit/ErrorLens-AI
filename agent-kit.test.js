@@ -15,5 +15,6 @@ test('only static diagnostic metadata enters a fresh workspace',t=>{
  const report=JSON.parse(read('findings.json'))
  assert.equal(report.truncatedLines,1);assert.equal(report.findings.length,1)
  assert.equal(report.findings[0].line,2);assert(!JSON.stringify(report).includes('private-value'))
- for(const f of ['.agents/skills/errorlens/SKILL.md','.claude/skills/errorlens/SKILL.md','.gemini/commands/errorlens.toml'])assert.match(read(f),/findings.json/)
+ assert(!fs.existsSync(path.join(dir,a.stdout.trim(),'.gemini/commands/errorlens.toml')))
+ for(const f of ['.agents/skills/errorlens/SKILL.md','.claude/skills/errorlens/SKILL.md','.gemini/commands/lens-report.toml'])assert.match(read(f),/findings.json/)
 })
