@@ -67,3 +67,17 @@ The optional ErrorLens-Windows-Setup.exe extracts the same app and license under
 
 Build from a trusted checkout with Node 22+, Python 3.11+ and the Windows .NET Framework x64 compiler using python build_windows.py. This checks both executables, including sample matches for every rule.
 The native analyzer checks 15 combinations of events in groups of up to 100 non-telemetry lines, separated by --- TRACE name --- markers. These checks depend on recognizable log formats. Build output now goes to dist/checked. Run test_context.ps1 after building.
+
+## Separate diagnostic workspace for coding assistants
+
+Run this in a trusted private folder outside the project. Use Node 22 or 24. Try a synthetic example first.
+
+    echo TypeError: example | node agent-kit.js Review
+
+For a real UTF-8 log, use Command Prompt or a POSIX shell with input redirection.
+
+    node agent-kit.js Review < build.log
+
+Open the printed Review-xxxxxx folder alone in your preferred client. Review findings.json first. Invoke /errorlens in Claude Code or Gemini CLI, or $errorlens in Codex. If the client does not discover project commands, read findings.json directly. Client discovery and hosted responses are experimental. Hosted clients can send context to their providers and use credits. A separate folder is not a sandbox.
+
+The generator works offline without global installs. It accepts up to 1 MiB and 20,000 lines, checks the first 24,000 characters of each line, and records the first match per rule. Only line numbers, predefined titles, suggested checks and a truncation count are exported. No raw log lines are copied. Keep the generated directory private and outside source control. Remove it when finished.
