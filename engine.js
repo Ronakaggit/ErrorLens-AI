@@ -38,7 +38,7 @@ const rules = [
   [/\bRecursionError:/,"Python","RecursionError","Check the base case and verify each call makes progress.","Check the first occurrence in the original log."],
   [/\bUnicodeDecodeError:/,"Python","UnicodeDecodeError","Verify the input encoding before reading bytes as text.","Check the first occurrence in the original log."],
   [/\bUnicodeEncodeError:/,"Python","UnicodeEncodeError","Verify the output stream supports the characters being written.","Check the first occurrence in the original log."],
-  [/\bAssertionError:/,"Python","AssertionError","Compare the actual value with the assertion in the failing test.","Check the first occurrence in the original log."],
+  [/\bAssertionError\b/,"Python","AssertionError","Compare the actual value with the assertion in the failing test.","Check the first occurrence in the original log."],
   [/\bTabError:/,"Python","TabError","Use consistent indentation throughout the block.","Check the first occurrence in the original log."],
   [/\bOverflowError:/,"Python","OverflowError","Inspect numeric ranges and intermediate values.","Check the first occurrence in the original log."],
   [/\bStopIteration:/,"Python","StopIteration","Check whether the iterator was already exhausted.","Check the first occurrence in the original log."],
@@ -99,13 +99,15 @@ const rules = [
   [/\bEINTEGRITY\b/,"npm","EINTEGRITY","Verify the registry and expected package integrity before retrying.","Check the first occurrence in the original log."],
   [/\bETARGET\b/,"npm","ETARGET","Check whether the requested version exists in the configured registry.","Check the first occurrence in the original log."],
   [/\bELOCKVERIFY\b/,"npm","ELOCKVERIFY","Compare the manifest and lockfile before regenerating anything.","Check the first occurrence in the original log."],
-  [/\bEOVERRIDE\b/,"npm","EOVERRIDE","Review direct dependencies against override specifications.","Check the first occurrence in the original log."]
+  [/\bEOVERRIDE\b/,"npm","EOVERRIDE","Review direct dependencies against override specifications.","Check the first occurrence in the original log."],
+  [/\bRangeError:/,'JavaScript','Range error','A number or size exceeded its allowed range.','Check array lengths, numeric bounds and recursion depth.'],
+  [/\bReferenceError:/,'JavaScript','Identifier reference failed','A name may be missing or accessed before initialization.','Check the spelling, scope, imports and declaration order.']
 ]
 function diagnose(input) {
   const lines = input.slice(0,24000).replace(/\x1b\[[0-9;]*m/g,'').split(/\r?\n/)
   const results = []
   for (const [id,[pattern,area,title,why,...steps]] of rules.entries()) {
-    const index = lines.findIndex(line => pattern.test(line))
+    const index = lines.findIndex(line => pattern.test(line) && !/^(PASS fixture:.* detected correctly|test expected .+ PASS|Expected \w+Error: handled successfully|No \w+Error: validation complete)$/i.test(line.trim()))
     if(index >= 0) results.push({id,area,title,why,steps,line:index+1})
   }
   return results.sort((a,b)=>a.line-b.line)

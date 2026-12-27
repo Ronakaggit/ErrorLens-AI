@@ -58,3 +58,12 @@ Restart the client and specify a local log. Review any command before approving.
 ### Narrow repair option
 
 In a trusted private folder with no other writers, run errorlens repair-bom to remove a leading UTF-8 byte order mark from an otherwise valid package.json object. Type REPAIR to confirm. The command refuses links, noninteractive confirmation, changed inputs and existing backups. Restore manually by comparing package.json.errorlens.bak to the edited file before replacing it. Keep backups and temporary files out of Git. Other diagnoses are advisory only.
+
+## Standalone Windows preview
+
+Run ErrorLens-Windows.exe directly on Windows 11 with .NET Framework 4.8. No browser, server, Node runtime or model is needed. Drop a local UTF-8 .log or .txt file, or paste a log and press Ctrl+Enter. Copy findings excludes raw input. Builds are in dist/native2. The saved report excludes the original log. This app only analyzes text provided by you. The terminal wrapper remains a separate Node tool.
+
+The optional ErrorLens-Windows-Setup.exe extracts the same app and license under %LOCALAPPDATA%\ErrorLens-Native-Preview2. Open ErrorLens-Windows.exe there. Remove that folder to uninstall. Neither build is signed. Do not bypass security warnings. Verify Windows-SHA256.txt against a trusted copy.
+
+Build from a trusted checkout with Node 22+, Python 3.11+ and the Windows .NET Framework x64 compiler using python build_windows.py. This checks both executables, including sample matches for every rule.
+The native analyzer checks 15 combinations of events in groups of up to 100 non-telemetry lines, separated by --- TRACE name --- markers. These checks depend on recognizable log formats. Build output now goes to dist/checked. Run test_context.ps1 after building.

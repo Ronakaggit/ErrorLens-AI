@@ -18,8 +18,14 @@ async function ollama(path,data){
   return JSON.parse(Buffer.concat(chunks).toString())
 }
 function createServer(call=ollama){
- let active=false
+ let active=false, windowStart=Date.now(), calls=0
+ function allowed(){
+   const now=Date.now()
+   if(now-windowStart>=60000){windowStart=now;calls=0}
+   return ++calls<=12
+ }
  const server=http.createServer({maxHeaderSize:8192,headersTimeout:8000,requestTimeout:15000,connectionsCheckingInterval:3000},async(req,res)=>{
+   res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()')
    res.setHeader('X-Content-Type-Options','nosniff')
    res.setHeader('Cross-Origin-Resource-Policy','same-origin')
    res.setHeader('Referrer-Policy','no-referrer')
@@ -30,13 +36,17 @@ function createServer(call=ollama){
   }
   const host='127.0.0.1:'+req.socket.localPort
   if(req.headers.host!==host || (req.headers.origin && req.headers.origin!=='http://'+host))return send(403)
+  if(req.headers['sec-fetch-site'] && !['same-origin','none'].includes(req.headers['sec-fetch-site']))return send(403)
   const path=req.url==='/'?'/index.html':req.url
   async function models(){
-    return (await call('tags')).models.filter(m=>!m.remote_model&&!m.remote_host&&!/cloud/i.test(m.name)).map(m=>m.name)
+    return (await call('tags')).models.filter(m=>typeof m?.name==='string'&&m.name.length<=256&&!m.remote_model&&!m.remote_host&&!/cloud/i.test(m.name)).map(m=>m.name)
   }
   try{
     if(req.method==='GET'&&Object.hasOwn(files,path))return send(200,fs.readFileSync(__dirname+path),files[path])
-    if(req.method==='GET'&&path==='/models')return send(200,await models())
+    if(req.method==='GET'&&path==='/models'){
+      if(!allowed())return send(429)
+      return send(200,await models())
+    }
     if(req.method!=='POST'||path!=='/explain')return send(404)
     if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')return send(403)
     const chunks=[]
@@ -46,7 +56,7 @@ function createServer(call=ollama){
     let input
     try{input=JSON.parse(raw)}catch{return send(400)}
     if(!Number.isInteger(input?.id)||!rules[input.id]||typeof input.model!=='string'||input.model.length>256||Object.keys(input).length!==2)return send(400)
-    if(active)return send(429)
+    if(active||!allowed())return send(429)
     active=true
     try{
       if(!(await models()).includes(input.model))return send(400)
