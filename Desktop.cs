@@ -57,6 +57,15 @@ sealed partial class Lens : Form {
         b.Padding=new Padding(10,4,10,4);b.Margin=new Padding(0,3,9,3);
         b.Click+=handler;row.Controls.Add(b);
     }
+    static void SaveReport(string file,string report) {
+        if (!Regex.IsMatch(file,@"^[a-zA-Z]:\\") || file.IndexOf(':',2)>=0 ||
+            !file.EndsWith(".txt",StringComparison.OrdinalIgnoreCase) ||
+            new DriveInfo(file.Substring(0,3)).DriveType!=DriveType.Fixed) throw new IOException();
+        for(string dir=Path.GetDirectoryName(file);dir!=null;dir=Path.GetDirectoryName(dir))
+            if((File.GetAttributes(dir)&FileAttributes.ReparsePoint)!=0) throw new IOException();
+        using(var output=new FileStream(file,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+        using(var writer=new StreamWriter(output)) writer.Write(report);
+    }
     static string LoadLog(string file) {
         string ext=Path.GetExtension(file).ToLowerInvariant();
         if((ext!=".txt" && ext!=".log") || !Regex.IsMatch(file,@"^[a-zA-Z]:\\") ||
@@ -128,10 +137,10 @@ sealed partial class Lens : Form {
             catch(System.Runtime.InteropServices.ExternalException){status.Text="Clipboard busy. Try again.";}
         },false);
         ActionButton(bar,save,"Save report",delegate{
-            using(var dlg=new SaveFileDialog{Filter="Text report|*.txt",FileName="ErrorLens-report.txt",OverwritePrompt=true}) {
+            using(var dlg=new SaveFileDialog{Filter="Text report|*.txt",FileName="ErrorLens-report.txt",OverwritePrompt=false,DefaultExt="txt",DereferenceLinks=false}) {
                 if(dlg.ShowDialog()!=DialogResult.OK)return;
-                try{File.WriteAllText(dlg.FileName,result.Text);status.Text="Saved findings without raw input.";}
-                catch(Exception){status.Text="Save failed. Choose a writable folder.";}
+                try{SaveReport(dlg.FileName,result.Text);status.Text="Saved findings without raw input.";}
+                catch(Exception){status.Text="Choose a new .txt filename in a writable local folder.";}
             }},false);
         copy.Enabled=save.Enabled=false;status.Text="Ready. No uploads or background monitoring.";
         input.TextChanged+=delegate{copy.Enabled=save.Enabled=false;result.Clear();status.Text=input.TextLength+" / 24,000 characters";};
@@ -152,6 +161,13 @@ sealed partial class Lens : Form {
                     try{LoadLog(tmp);return 6;}catch(IOException){}
                     try{LoadLog(tmp+".exe");return 7;}catch(IOException){}
                 }finally{File.Delete(tmp);}
+                string dst=Path.ChangeExtension(tmp,".txt");
+                try{
+                    SaveReport(dst,"first");
+                    try{SaveReport(dst,"second");return 8;}catch(IOException){}
+                    if(File.ReadAllText(dst)!="first")return 9;
+                    try{SaveReport(tmp,"invalid");return 10;}catch(IOException){}
+                }finally{File.Delete(dst);}
                 foreach(var sample in Samples){
                     int count;string report=Analyze(sample[0],out count);
                     if(count==0||!report.Contains(sample[1]))return 3;
