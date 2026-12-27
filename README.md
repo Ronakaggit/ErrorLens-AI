@@ -50,7 +50,6 @@ After installing the CLI, copy just the desired template to a new location, with
 | Client | Source | Destination under home folder | Invocation |
 | --- | --- | --- | --- |
 | Claude Code | integrations/SKILL.md | .claude/skills/errorlens/SKILL.md | /errorlens |
-| Gemini CLI | integrations/errorlens.toml | .gemini/commands/errorlens.toml | /errorlens |
 | Codex CLI | integrations/codex.md | .agents/skills/errorlens/SKILL.md | $errorlens |
 
 Restart the client and specify a local log. Review any command before approving. Client integrations are experimental.
@@ -78,6 +77,6 @@ For a real UTF-8 log, use Command Prompt or a POSIX shell with input redirection
 
     node agent-kit.js Review < build.log
 
-Open the printed Review-xxxxxx folder alone in your preferred client. Review findings.json first. Invoke /lens-report in Gemini CLI, /errorlens in Claude Code or $errorlens in Codex. If the client does not discover project commands, read findings.json directly. Client discovery and hosted responses are experimental. Hosted clients can send context to their providers and use credits. A separate folder is not a sandbox.
+Open the printed Review-xxxxxx folder alone in your preferred client. Review findings.json first. Invoke /errorlens in Claude Code or $errorlens in Codex. If the client does not discover project commands, read findings.json directly. Client discovery and hosted responses are experimental. Hosted clients can send context to their providers and use credits. A separate folder is not a sandbox.
 
 The generator works offline without global installs. It accepts up to 1 MiB and 20,000 lines, checks the first 24,000 characters of each line, and records the first match per rule. Only line numbers, predefined titles, suggested checks and a truncation count are exported. No raw log lines are copied. Keep the generated directory private and outside source control. Remove it when finished.

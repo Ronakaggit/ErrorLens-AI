@@ -8,7 +8,6 @@ const skill = (manual) => '---\nname: errorlens\ndescription: Explain a sanitize
 const templates = {
   '.claude/skills/errorlens/SKILL.md': skill(true),
   '.agents/skills/errorlens/SKILL.md': skill(false),
-  '.gemini/commands/lens-report.toml': 'description = "Explain local ErrorLens findings"\nprompt = '+JSON.stringify(prompt)+'\n'
 }
 async function run(){
   const args = process.argv.slice(2)

@@ -16,7 +16,7 @@ def pack(name,items):
         for key in items:
             assert z.read(key)==items[key]
     return target
-portable=pack('ErrorLens-portable.zip',{p:Path(p).read_bytes() for p in assets+['agent-kit.js']+['integrations/'+x for x in ['SKILL.md','codex.md','errorlens.toml']]})
+portable=pack('ErrorLens-portable.zip',{p:Path(p).read_bytes() for p in assets+['agent-kit.js']+['integrations/'+x for x in ['SKILL.md','codex.md']]})
 manifest=b'''<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
 <Metadata><Identity Language="en-US" Id="errorlens-local-diagnostics" Version="2.0.0" Publisher="Ronakaggit"/>
