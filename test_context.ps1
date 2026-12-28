@@ -14,5 +14,12 @@ Test-Diagnosis "config flag=`"false`"`nBoolean(config.other)" '^$'
 Test-Diagnosis "lock owner=X`n--- TRACE B ---`nX awaiting Y`nY awaiting same lock" '^$'
 Test-Diagnosis "sum INR=14.29`namount_paise=14.29`ninteger rejected" '1429 paise'
 
-Test-Diagnosis ((node -e "console.log(unknownVariable)" 2>&1) -join "`n") "UNDEFINED IDENTIFIER"
+# This fixture must fail in Node. Only a correct diagnosis is a passing test.
+$trace = (node -e "console.log(unknownVariable)" 2>&1) -join "`n"
+if ($LASTEXITCODE -ne 1 -or $trace -notmatch 'ReferenceError: unknownVariable is not defined') {
+ throw 'Unexpected result from the Node reference error fixture'
+}
+Test-Diagnosis $trace "UNDEFINED IDENTIFIER"
 '10 context checks passed'
+# GitHub Actions propagates the last native exit code unless we return our own.
+exit 0

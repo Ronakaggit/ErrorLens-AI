@@ -1,0 +1,44 @@
+name: Windows build
+on:
+  push:
+    branches: [main, integration/offline-agent-kit, build/windows-artifacts]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node --test --test-isolation=none test.js agent-kit.test.js
+      - run: node test_surfaces.js
+      - run: python build_windows.py
+      - run: ./test_context.ps1
+      - run: ./test_runtime.ps1
+      - name: Verify both Windows binaries
+        run: |
+          Set-Location dist/checked
+          $expected = @('ErrorLens-Windows.exe','ErrorLens-Windows-Setup.exe')
+          foreach ($line in Get-Content Windows-SHA256.txt) {
+            $hash, $file = $line -split '  ', 2
+            if ($file -notin $expected -or (Get-FileHash -LiteralPath $file).Hash -ne $hash) { throw 'Invalid Windows artifact' }
+            $expected = @($expected | Where-Object { $_ -ne $file })
+          }
+          if ($expected.Count) { throw 'Missing Windows artifact' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unsigned-windows-${{ github.sha }}
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            dist/checked/ErrorLens-Windows.exe
+            dist/checked/ErrorLens-Windows-Setup.exe
+            dist/checked/Windows-SHA256.txt
