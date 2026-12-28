@@ -6,9 +6,9 @@ class Setup {
   [STAThread] static int Main(string[] args) {
     bool test = args.Length == 1 && args[0] == "--test";
     string dest = test ? Path.Combine(Environment.CurrentDirectory,"setup-test") :
-      Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ErrorLens-Native-Preview2");
+      Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ErrorLens-Native-2.0.0-rc.1");
     try {
-      if (!test && MessageBox.Show("Install the standalone Windows app into "+dest+"? No startup or PATH changes.","ErrorLens preview",MessageBoxButtons.OKCancel) != DialogResult.OK) return 2;
+      if (!test && MessageBox.Show("Install the standalone Windows app into "+dest+"? No startup or PATH changes.","ErrorLens 2.0.0-rc.1",MessageBoxButtons.OKCancel) != DialogResult.OK) return 2;
       if (Directory.Exists(dest)) throw new IOException();
       Directory.CreateDirectory(dest);
       if ((File.GetAttributes(dest) & FileAttributes.ReparsePoint)!=0) throw new IOException();

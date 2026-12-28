@@ -9,6 +9,14 @@ examples=["'electron' is not recognized","ModuleNotFoundError:","Cannot find mod
 examples.extend(r[0].replace(r'\b','') for r in rules[16:])
 def table(name,rows):
     return 'static readonly string[][] '+name+' = new string[][] {\n'+',\n'.join('new string[]{'+','.join(json.dumps(s) for s in row)+'}' for row in rows)+'};\n'
+# Reject stale version labels and installation paths before packaging.
+version = json.loads(Path('package.json').read_text(encoding='utf-8'))['version']
+for source, marker in [('DesktopSetup.cs', '"ErrorLens-Native-'+version+'"'),
+                       ('Setup.cs', '"ErrorLens-Web-'+version+'"'),
+                       ('index.html', ' / '+version+'</small>'),
+                       ('README.md', 'ErrorLens-Native-'+version+'.')]:
+    if marker not in Path(source).read_text(encoding='utf-8'):
+        raise ValueError(f'{source} does not match package version {version}')
 exe=dist/'ErrorLens-Windows.exe'
 with tempfile.TemporaryDirectory(dir=dist) as d:
     cs=Path(d)/'Rules.cs'
