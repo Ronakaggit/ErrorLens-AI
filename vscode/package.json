@@ -1,0 +1,14 @@
+{
+  "name":"errorlens-local-diagnostics",
+  "displayName":"ErrorLens AI Local Diagnostics",
+  "publisher":"Ronakaggit",
+  "version":"2.0.0",
+  "license":"MIT",
+  "engines":{"vscode":"^1.85.0"},
+  "main":"./extension.js",
+  "capabilities":{"untrustedWorkspaces":{"supported":true}},
+  "contributes":{
+    "commands":[{"command":"gitcraft.analyze","title":"ErrorLens AI: Analyze Selected Log"}],
+    "menus":{"editor/context":[{"command":"gitcraft.analyze","when":"editorHasSelection","group":"navigation"}]}
+  }
+}
