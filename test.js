@@ -126,3 +126,29 @@ test('loopback AI rejects cross-site reads and bounds model requests',async t=>{
  assert.equal(calls,12)
  assert.equal((await fetch(origin)).status,200)
 })
+
+test('local API limits invalid requests and rejects unsupported encodings',async t=>{
+ let calls=0
+ const server=createServer(async()=>{calls++;return {models:[]}})
+ await new Promise(r=>server.listen(0,'127.0.0.1',r))
+ t.after(()=>server.close())
+ const origin='http://127.0.0.1:'+server.address().port
+ const send=(body,extra={})=>fetch(origin+'/explain',{method:'POST',headers:{origin,'Content-Type':'application/json',...extra},body})
+ const denied=await send('{}',{origin:'https://example.org'})
+ assert.equal(denied.status,403)
+ assert.equal(denied.headers.get('access-control-allow-origin'),null)
+ assert.equal((await send('{}',{'Content-Encoding':'gzip'})).status,415)
+ const invalid=Buffer.concat([Buffer.from('{"id":0,"model":"'),Buffer.from([255]),Buffer.from('"}')])
+ assert.equal((await send(invalid)).status,400)
+ for(let i=0;i<11;i++)assert.equal((await send('{}')).status,400)
+ assert.equal((await send('{}')).status,429)
+ assert.equal(calls,0)
+})
+
+test('browser entry points keep untrusted text out of HTML sinks and token storage',()=>{
+ const fs=require('node:fs')
+ for(const file of ['app.js', 'engine.js']){
+   const code=fs.readFileSync(require.resolve('./'+file),'utf8')
+   assert.doesNotMatch(code,/\b(?:innerHTML|outerHTML|insertAdjacentHTML|localStorage|sessionStorage|eval)\b|document\.write\s*\(/,file)
+ }
+})

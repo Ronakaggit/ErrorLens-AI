@@ -1,9 +1,11 @@
 'use strict'
 const http=require('node:http')
+const utf8=new TextDecoder('utf-8',{fatal:true})
 const fs=require('node:fs')
 const {rules}=require('./engine')
 const files={'/index.html':'text/html','/engine.js':'text/javascript','/app.js':'text/javascript','/style.css':'text/css'}
 async function ollama(path,data){
+  if(!['tags','generate'].includes(path))throw Error('Unknown local model route')
   const res=await fetch('http://127.0.0.1:11434/api/'+path,{
     method:data?'POST':'GET',redirect:'error',signal:AbortSignal.timeout(data?90000:3500),
     headers:{'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined})
@@ -35,11 +37,14 @@ function createServer(call=ollama){
     res.end(Buffer.isBuffer(value)?value:JSON.stringify(value))
   }
   const host='127.0.0.1:'+req.socket.localPort
+  for(const key of ['host','origin','content-type','sec-fetch-site']){
+    if(req.headersDistinct[key]?.length>1)return send(400)
+  }
   if(req.headers.host!==host || (req.headers.origin && req.headers.origin!=='http://'+host))return send(403)
   if(req.headers['sec-fetch-site'] && !['same-origin','none'].includes(req.headers['sec-fetch-site']))return send(403)
   const path=req.url==='/'?'/index.html':req.url
   async function models(){
-    return (await call('tags')).models.filter(m=>typeof m?.name==='string'&&m.name.length<=256&&!m.remote_model&&!m.remote_host&&!/cloud/i.test(m.name)).map(m=>m.name)
+    return (await call('tags')).models.filter(m=>typeof m?.name==='string'&&m.name.length>0&&m.name.length<=256&&!/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(m.name)&&!m.remote_model&&!m.remote_host&&!/cloud/i.test(m.name)).map(m=>m.name)
   }
   try{
     if(req.method==='GET'&&Object.hasOwn(files,path))return send(200,fs.readFileSync(__dirname+path),files[path])
@@ -49,14 +54,16 @@ function createServer(call=ollama){
     }
     if(req.method!=='POST'||path!=='/explain')return send(404)
     if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')return send(403)
+    if(req.headers['content-encoding'])return send(415)
+    if(active||!allowed())return send(429)
+    if(Number(req.headers['content-length'])>1024)return send(413)
     const chunks=[]
     let bytes=0
     for await(const chunk of req){bytes+=chunk.length;if(bytes>1024)return send(413);chunks.push(chunk)}
-    const raw=Buffer.concat(chunks).toString()
     let input
-    try{input=JSON.parse(raw)}catch{return send(400)}
+    try{input=JSON.parse(utf8.decode(Buffer.concat(chunks)))}catch{return send(400)}
     if(!Number.isInteger(input?.id)||!rules[input.id]||typeof input.model!=='string'||input.model.length>256||Object.keys(input).length!==2)return send(400)
-    if(active||!allowed())return send(429)
+    if(active)return send(429)
     active=true
     try{
       if(!(await models()).includes(input.model))return send(400)
