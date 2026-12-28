@@ -39,7 +39,7 @@ Only run trusted executables. They have your normal permissions. No shell expans
 Use Node 22+ for the CLI. The offline UI needs only a modern browser. Run the tests with node --test test.js. Build using Python 3.11+ with python build.py. No package download is needed.
 
 - dist/ErrorLens-portable.zip contains the offline UI and Node CLI for Windows, Linux and macOS. Extract before opening index.html. This is a portable bundle, not a native Linux or Mac installer.
-- dist/ErrorLens-Setup.exe is an unsigned Windows preview built with the .NET Framework x64 compiler. It installs into a fresh per-user folder without changing startup or PATH. Remove that folder to uninstall. Do not disable security warnings. Prefer the ZIP if Windows blocks the installer.
+- dist/ErrorLens-Setup.exe is an unsigned Windows preview built with the .NET Framework x64 compiler. It installs into a fresh per-user folder without changing startup or PATH. Remove that folder to uninstall. Do not disable security warnings. If your browser or Windows blocks a download, leave it blocked. Use the [browser demo](https://ronakaggit.github.io/ErrorLens-AI/) with sample data instead.
 - dist/ErrorLens.vsix installs via VS Code's Extensions menu, Install from VSIX. Select up to 24,000 characters in a text document and run ErrorLens AI: Analyze Selected Log. Terminal monitoring is off. The extension reads only the selection.
 - dist/SHA256SUMS.txt contains checksums for local integrity checks. Hashes are not publisher signatures.
 
