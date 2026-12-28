@@ -2,7 +2,7 @@
 
 Paste a terminal error to find the relevant line and get a short investigation checklist. Try the Electron sample to see why a missing local executable can stop an app before its code starts.
 
-[Open the live demo](https://ronakaggit.github.io/ErrorLens-AI/) Â· [Download the source](https://github.com/Ronakaggit/ErrorLens-AI/archive/refs/heads/integration/offline-agent-kit.zip)
+[Open the live demo](https://ronakaggit.github.io/ErrorLens-AI/) | [Download the source](https://github.com/Ronakaggit/ErrorLens-AI/archive/refs/heads/main.zip) | [Code signing policy](#code-signing-policy) | [Privacy notice](PRIVACY.md)
 
 ## Start
 
@@ -12,7 +12,7 @@ For optional AI explanations, start Ollama with a local text model installed, th
 
 ## Privacy and limits
 
-- 100 built-in patterns cover Electron startup, Python and Node imports, port conflicts, npm resolution, access errors, missing paths, connection refusals, syntax and type errors, Git directories, TS2322, heap limits, watchers, npm scripts and Python indentation.
+- 102 built-in patterns cover Electron startup, Python and Node imports, port conflicts, npm resolution, access errors, missing paths, connection refusals, syntax and type errors, Git directories, TS2322, heap limits, watchers, npm scripts and Python indentation.
 - Rules are heuristics. Repeated matches of the same type show the first line. Inspect the original trace before acting.
 - The AI endpoint receives the first rule ID and the chosen model name. Ollama receives generic rule text, never your pasted log. AI cannot inspect your workspace or infer exact versions. No automatic fixes.
 - Requires a local Ollama model supporting the generation options used by this app. Cloud-tagged models are excluded. Use on a trusted personal device. Remove private details before pasting.
@@ -75,6 +75,8 @@ Open the printed Review-xxxxxx folder alone in your preferred client. Review fin
 The generator works offline without global installs. It accepts up to 1 MiB and 20,000 lines, checks the first 24,000 characters of each line, and records the first match per rule. Only line numbers, predefined titles, suggested checks and a truncation count are exported. No raw log lines are copied. Keep the generated directory private and outside source control. Remove it when finished.
 
 ## Code signing policy
+
+Read the [privacy notice](PRIVACY.md) before sharing logs or using optional integrations.
 
 Current Windows builds are unsigned. SignPath Foundation has not approved or signed these builds. Treat workflow artifacts as test builds. Do not disable SmartScreen.
 

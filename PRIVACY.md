@@ -6,7 +6,7 @@ ErrorLens applies built-in rules to terminal text you supply. Remove secrets and
 
 The built-in rules work offline. With the optional local server, the browser can request a model list and send a rule ID and model name to 127.0.0.1:4317. That server contacts Ollama on 127.0.0.1:11434 with predefined guidance for explanations. Keep both services local. Check your model provider settings independently. Stop the server when finished. Close the tab and remove unwanted downloaded reports.
 
-## Optional Windows and Codex preview (v2.0.0-preview.3)
+## Optional Windows and Codex features
 
 The standalone Windows app reads pasted text or a selected log. Saved reports and copied results can contain details derived from the input. Save to a new local text file. Clear clipboard history if appropriate. The CLI run mode launches the command you specify. That command can expose output or use the network independently. The optional BOM repair leaves a backup of package.json.
 
