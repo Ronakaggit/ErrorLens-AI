@@ -78,7 +78,9 @@ The generator works offline without global installs. It accepts up to 1 MiB and 
 
 Read the [privacy notice](PRIVACY.md) before sharing logs or using optional integrations.
 
-Current Windows builds are unsigned. SignPath Foundation has not approved or signed these builds. Treat workflow artifacts as test builds. Do not disable SmartScreen.
+Current Windows builds are unsigned. SignPath Foundation has not approved or signed these builds. Chrome blocked the workflow ZIP for commit 737ec9f. Leave it blocked. Windows artifact uploads are paused pending investigation.
+
+The Windows build requires Microsoft Defender Antivirus. It scans the app and installer before running their self-tests and verifies their hashes again afterward. If the scanner is unavailable or fails, stop the build. A successful local scan cannot clear a warning on a separate download.
 
 The repository maintainer [Ronakaggit](https://github.com/Ronakaggit) manages commits, reviews contributions and is responsible for release approval. Before distributing a Windows build, review the source commit and workflow changes, check the Windows tests and compare both executables with the checksums from that run. Link this policy from release notes and identify the exact source commit and signing status.
 

@@ -1,8 +1,11 @@
-import json, os, subprocess, tempfile, hashlib
+import json, os, subprocess, tempfile
+from windows_scan import digest, scan
 from pathlib import Path
 os.chdir(Path(__file__).resolve().parent)
 dist=Path('dist/checked').resolve()
 dist.mkdir(parents=True,exist_ok=True)
+manifest = dist/'Windows-SHA256.txt'
+manifest.unlink(missing_ok=True)
 csc=Path(os.environ['SystemRoot'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 rules=json.loads(subprocess.check_output(['node','-e',"console.log(JSON.stringify(require('./engine').rules.map(([r,...v])=>[r.source,r.flags,...v])))"]))
 examples=["'electron' is not recognized","ModuleNotFoundError:","Cannot find module 'x'","EADDRINUSE","ERESOLVE","EACCES","ENOENT","ECONNREFUSED","SyntaxError:","TypeError:","fatal: not a git repository","TS2322:","heap out of memory","ENOSPC: limit for file watchers","missing script:","IndentationError:"]
@@ -22,14 +25,19 @@ with tempfile.TemporaryDirectory(dir=dist) as d:
     cs=Path(d)/'Rules.cs'
     cs.write_text('partial class Lens {\n'+table('Rules',rules)+table('Samples',[[s,r[3]] for s,r in zip(examples,rules)])+'}')
     subprocess.run([str(csc),'/nologo','/target:winexe','/optimize+','/out:'+str(exe),'Desktop.cs','Context.cs',str(cs)],check=True)
+    app_hash = scan(exe)
     subprocess.run([str(exe),'--test'],cwd=d,check=True,timeout=30)
 
 installer=dist/'ErrorLens-Windows-Setup.exe'
 subprocess.run([str(csc),'/nologo','/target:winexe','/out:'+str(installer),'/resource:'+str(exe)+','+exe.name,'/resource:LICENSE,LICENSE','DesktopSetup.cs'],check=True)
+setup_hash = scan(installer)
 with tempfile.TemporaryDirectory(dir=dist) as d:
     subprocess.run([str(installer),'--test'],cwd=d,timeout=20,check=True)
     extracted=Path(d)/'setup-test'/exe.name
-    if extracted.read_bytes()!=exe.read_bytes(): raise ValueError('Installer mismatch')
+    if digest(extracted)!=app_hash: raise ValueError('Installer mismatch')
     subprocess.run([str(extracted),'--test'],cwd=d,timeout=30,check=True)
-(dist/'Windows-SHA256.txt').write_text(''.join(hashlib.sha256(f.read_bytes()).hexdigest()+'  '+f.name+chr(10) for f in [exe,installer]))
+checked = [(exe, app_hash), (installer, setup_hash)]
+if any(digest(path) != expected for path, expected in checked):
+    raise ValueError('Windows binary changed after scanning')
+manifest.write_text(''.join(f'{expected}  {path.name}\n' for path, expected in checked))
 print('Both Windows builds verified')
