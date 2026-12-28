@@ -55,7 +55,7 @@ In a trusted private folder with no other writers, run errorlens repair-bom to r
 
 Run ErrorLens-Windows.exe directly on Windows 11 with .NET Framework 4.8. No browser, server, Node runtime or model is needed. Drop a local UTF-8 .log or .txt file, or paste a log and press Ctrl+Enter. Copy findings excludes raw input. Builds are in dist/checked. Save to a new .txt file on a local fixed drive. Existing files are never replaced. The saved report excludes the original log. This app only analyzes text provided by you. The terminal wrapper remains a separate Node tool.
 
-The optional ErrorLens-Windows-Setup.exe extracts the same app and license under %LOCALAPPDATA%\ErrorLens-Native-Preview2. Open ErrorLens-Windows.exe there. Remove that folder to uninstall. Neither build is signed. Do not bypass security warnings. Verify Windows-SHA256.txt against a trusted copy.
+The optional ErrorLens-Windows-Setup.exe extracts the same app and license under %LOCALAPPDATA%\ErrorLens-Native-2.0.0-rc.1. Open ErrorLens-Windows.exe there. Remove that folder to uninstall. Neither build is signed. Do not bypass security warnings. Verify Windows-SHA256.txt against a trusted copy.
 
 Build from a trusted checkout with Node 22+, Python 3.11+ and the Windows .NET Framework x64 compiler using python build_windows.py. This checks both executables, including sample matches for every rule.
 The native analyzer checks 15 combinations of events in groups of up to 100 non-telemetry lines, separated by --- TRACE name --- markers. These checks depend on recognizable log formats. Build output now goes to dist/checked. Run test_context.ps1 after building.
@@ -73,3 +73,13 @@ For a real UTF-8 log, use Command Prompt or a POSIX shell with input redirection
 Open the printed Review-xxxxxx folder alone in your preferred client. Review findings.json first. In Codex, open /skills and select errorlens. If the client does not discover project commands, read findings.json directly. Client discovery and hosted responses are experimental. Hosted clients can send context to their providers and use credits. A separate folder is not a sandbox.
 
 The generator works offline without global installs. It accepts up to 1 MiB and 20,000 lines, checks the first 24,000 characters of each line, and records the first match per rule. Only line numbers, predefined titles, suggested checks and a truncation count are exported. No raw log lines are copied. Keep the generated directory private and outside source control. Remove it when finished.
+
+## Code signing policy
+
+Current Windows builds are unsigned. SignPath Foundation has not approved or signed these builds. Treat workflow artifacts as test builds. Do not disable SmartScreen.
+
+The repository maintainer [Ronakaggit](https://github.com/Ronakaggit) manages commits, reviews contributions and is responsible for release approval. Before distributing a Windows build, review the source commit and workflow changes, check the Windows tests and compare both executables with the checksums from that run. Link this policy from release notes and identify the exact source commit and signing status.
+
+Compare the SHA-256 hash of each download with the published checksum using PowerShell Get-FileHash. A match checks file integrity only. Stop if hashes differ and follow [the reporting instructions](SECURITY.md).
+
+No signing credentials are used by the Windows build workflow. If signing is introduced, require separate maintainer approval and publish the signer and updated hashes for the signed files.
