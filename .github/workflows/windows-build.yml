@@ -1,7 +1,7 @@
 name: Windows build
 on:
   push:
-    branches: [main, integration/offline-agent-kit, build/windows-artifacts]
+    branches: [main, integration/offline-agent-kit, build/windows-artifacts, security/windows-scan]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -20,7 +20,9 @@ jobs:
           package-manager-cache: false
       - run: node --test --test-isolation=none test.js agent-kit.test.js
       - run: node test_surfaces.js
-      - run: python build_windows.py
+      - run: python -B -m unittest test_windows_scan
+      - name: Compile and scan each executable before self-tests
+        run: python -B build_windows.py
       - run: ./test_context.ps1
       - run: ./test_runtime.ps1
       - name: Verify both Windows binaries
@@ -33,12 +35,4 @@ jobs:
             $expected = @($expected | Where-Object { $_ -ne $file })
           }
           if ($expected.Count) { throw 'Missing Windows artifact' }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: unsigned-windows-${{ github.sha }}
-          retention-days: 7
-          if-no-files-found: error
-          path: |
-            dist/checked/ErrorLens-Windows.exe
-            dist/checked/ErrorLens-Windows-Setup.exe
-            dist/checked/Windows-SHA256.txt
+      # Uploads paused pending investigation of the Chrome download block.
