@@ -1,4 +1,4 @@
-import json, os, subprocess, tempfile
+import json, os, re, subprocess, tempfile
 from windows_scan import digest, scan
 from pathlib import Path
 os.chdir(Path(__file__).resolve().parent)
@@ -20,17 +20,44 @@ for source, marker in [('DesktopSetup.cs', '"ErrorLens-Native-'+version+'"'),
                        ('README.md', 'ErrorLens-Native-'+version+'.')]:
     if marker not in Path(source).read_text(encoding='utf-8'):
         raise ValueError(f'{source} does not match package version {version}')
+# Derive both Windows version resources from the same package version.
+if not re.fullmatch(r'[0-9]+[.][0-9]+[.][0-9]+(?:-[0-9A-Za-z.-]+)?', version):
+    raise ValueError('Invalid Windows product version')
+numeric_version = version.split('-')[0] + '.0'
+def metadata(folder):
+    source = Path(folder)/'ProductInfo.cs'
+    source.write_text(
+        'using System.Reflection;\n'
+        '[assembly: AssemblyProduct("ErrorLens AI")]\n'
+        f'[assembly: AssemblyFileVersion("{numeric_version}")]\n'
+        f'[assembly: AssemblyInformationalVersion("{version}")]\n',
+        encoding='utf-8')
+    return str(source)
+
+def verify_product(binary):
+    command = """$v = [Diagnostics.FileVersionInfo]::GetVersionInfo($env:ERRORLENS_BINARY)
+if ($v.ProductName -cne 'ErrorLens AI' -or $v.ProductVersion -cne $env:ERRORLENS_VERSION) {
+    throw 'Unexpected Windows product metadata'
+}"""
+    shell = Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
+    subprocess.run([str(shell), '-NoProfile', '-NonInteractive', '-Command', command],
+                   env=dict(os.environ, ERRORLENS_BINARY=str(binary), ERRORLENS_VERSION=version),
+                   check=True, timeout=20)
+
 exe=dist/'ErrorLens-Windows.exe'
 with tempfile.TemporaryDirectory(dir=dist) as d:
     cs=Path(d)/'Rules.cs'
     cs.write_text('partial class Lens {\n'+table('Rules',rules)+table('Samples',[[s,r[3]] for s,r in zip(examples,rules)])+'}')
-    subprocess.run([str(csc),'/nologo','/target:winexe','/optimize+','/out:'+str(exe),'Desktop.cs','Context.cs',str(cs)],check=True)
+    subprocess.run([str(csc),'/nologo','/target:winexe','/optimize+','/out:'+str(exe),'Desktop.cs','Context.cs',str(cs),metadata(d)],check=True)
     app_hash = scan(exe)
+    verify_product(exe)
     subprocess.run([str(exe),'--test'],cwd=d,check=True,timeout=30)
 
 installer=dist/'ErrorLens-Windows-Setup.exe'
-subprocess.run([str(csc),'/nologo','/target:winexe','/out:'+str(installer),'/resource:'+str(exe)+','+exe.name,'/resource:LICENSE,LICENSE','DesktopSetup.cs'],check=True)
+with tempfile.TemporaryDirectory(dir=dist) as d:
+    subprocess.run([str(csc),'/nologo','/target:winexe','/out:'+str(installer),'/resource:'+str(exe)+','+exe.name,'/resource:LICENSE,LICENSE','DesktopSetup.cs',metadata(d)],check=True)
 setup_hash = scan(installer)
+verify_product(installer)
 with tempfile.TemporaryDirectory(dir=dist) as d:
     subprocess.run([str(installer),'--test'],cwd=d,timeout=20,check=True)
     extracted=Path(d)/'setup-test'/exe.name
