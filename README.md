@@ -4,6 +4,12 @@ Paste a terminal error to find the relevant line and get a short investigation c
 
 [Open the live demo](https://ronakaggit.github.io/ErrorLens-AI/) | [Download the source](https://github.com/Ronakaggit/ErrorLens-AI/archive/refs/heads/main.zip) | [Code signing policy](#code-signing-policy) | [Privacy notice](PRIVACY.md)
 
+## Try a sample without sharing your files
+
+[Open the demo](https://ronakaggit.github.io/ErrorLens-AI/). Select **Port**. The sample contains `EADDRINUSE` and should show **Port already in use**. This is sample text. It does not check port 3000 on your computer.
+
+If the result differs, [report a bug](https://github.com/Ronakaggit/ErrorLens-AI/issues/new?template=bug_report.md) with a fictional example. Keep real logs, credentials and private paths out of public issues. For security concerns, follow [SECURITY.md](SECURITY.md).
+
 ## Start
 
 The online demo uses the built-in rules. For the offline version, extract the ZIP and open **index.html** in a modern browser. Choose a sample or paste up to 24,000 characters and click **Analyze error**. Save report exports the built-in findings and line numbers without the raw log.
